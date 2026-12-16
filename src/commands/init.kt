@@ -1,10 +1,18 @@
 package commands
 
 import common.FileSystem
+import common.Manifest
+import common.serializeManifest
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.io.PrintWriter
 import java.nio.charset.StandardCharsets
+import java.nio.file.FileAlreadyExistsException
+import java.nio.file.Path
+
+private const val PROJECT_DIRECTORY_NAME = "vantail-plugin"
+private const val DIST_DIRECTORY_NAME = "dist"
+private const val MANIFEST_FILE_NAME = "manifest.json"
 
 /**
  * Interactive command that creates a new Vantail plugin project.
@@ -37,10 +45,14 @@ class InitCommand(
             printVersion()
             return
         }
-        FileSystem.resolveTargetDirectory(parsedArguments.target)
-        validatePackageName(prompt("Package name: "))
-        validatePackageVersion(prompt("Package version: "))
-        validateEntrypoint(prompt("Entrypoint: "))
+        val targetDirectory = FileSystem.resolveTargetDirectory(parsedArguments.target)
+        val packageName = validatePackageName(prompt("Package name: "))
+        val packageVersion = validatePackageVersion(prompt("Package version: "))
+        val entrypoint = validateEntrypoint(prompt("Entrypoint: "))
+        val manifest = Manifest(packageName, packageVersion, entrypoint)
+        val projectDirectory = createProject(targetDirectory, manifest)
+        output.println("Created Vantail plugin project at $projectDirectory")
+        output.flush()
     }
 
     private fun prompt(label: String): String? {
@@ -124,6 +136,31 @@ class InitCommand(
         val help: Boolean,
         val version: Boolean,
     )
+}
+
+/**
+ * Creates a plugin project directory with its manifest and empty dist directory.
+ *
+ * @param targetDirectory the validated parent directory.
+ * @param manifest the manifest values to write.
+ * @return the created project directory.
+ * @throws FileAlreadyExistsException when the project directory already exists.
+ * @throws java.io.IOException when project creation fails.
+ */
+internal fun createProject(targetDirectory: Path, manifest: Manifest): Path {
+    val projectDirectory = targetDirectory.resolve(PROJECT_DIRECTORY_NAME)
+    if (FileSystem.exists(projectDirectory)) {
+        throw FileAlreadyExistsException(
+            projectDirectory.toString(),
+            null,
+            "Project directory already exists.",
+        )
+    }
+    val manifestContent = serializeManifest(manifest)
+    FileSystem.createDirectory(projectDirectory)
+    FileSystem.createDirectory(projectDirectory.resolve(DIST_DIRECTORY_NAME))
+    FileSystem.writeUtf8File(projectDirectory.resolve(MANIFEST_FILE_NAME), manifestContent)
+    return projectDirectory
 }
 
 /**
