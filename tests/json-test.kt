@@ -2,6 +2,7 @@ import common.FileSystem
 import common.Manifest
 import common.encodeJsonString
 import common.serializeManifest
+import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -45,16 +46,9 @@ internal class JsonTest {
 
     @Test
     fun escapesEveryControlCharacter() {
-        var code = 0
-        while (code < 0x20) {
-            val encoded = encodeJsonString(String(charArrayOf(code.toChar())))
-            var index = 0
-            while (index < encoded.length) {
-                val encodedCharacter = encoded[index]
-                assertTrue(encodedCharacter.code >= 0x20)
-                index++
-            }
-            code++
+        for (code in 0x00 until 0x20) {
+            val encoded = encodeJsonString(code.toChar().toString())
+            assertTrue(encoded.all { character -> character.code >= 0x20 })
         }
     }
 
@@ -79,7 +73,7 @@ internal class JsonTest {
 
         val bytes = Files.readAllBytes(file)
         val expectedBytes = serialized.toByteArray(StandardCharsets.UTF_8)
-        assertTrue(bytes.contentEquals(expectedBytes))
+        assertArrayEquals(expectedBytes, bytes)
 
         val decoder = StandardCharsets.UTF_8.newDecoder()
             .onMalformedInput(CodingErrorAction.REPORT)
