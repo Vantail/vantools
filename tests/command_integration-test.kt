@@ -21,6 +21,9 @@ internal class CommandIntegrationTest {
         override val description: String?
             get() = definition.description
 
+        override val version: String
+            get() = definition.version
+
         override val options: List<Command.Option>
             get() = definition.options
 
@@ -31,13 +34,14 @@ internal class CommandIntegrationTest {
 
     @Test
     fun definesCommandWithoutDescription() {
-        val definition = CommandBuilder.create("init")
+        val definition = CommandBuilder.create("init", version = "1.0.0")
             .add("--force", "Overwrite existing files")
             .add("--target", "Target directory", "-t")
         val command: Command = BuilderBackedCommand(definition)
 
         assertEquals("init", command.name)
         assertNull(command.description)
+        assertEquals("1.0.0", command.version)
         assertEquals(2, command.options.size)
         assertNull(command.options[0].alias)
         assertEquals("-t", command.options[1].alias)
@@ -45,13 +49,14 @@ internal class CommandIntegrationTest {
 
     @Test
     fun definesCommandWithDescriptionAndPreservesOptionOrder() {
-        val definition = CommandBuilder.create("init", "Initialize a new project")
+        val definition = CommandBuilder.create("init", "Initialize a new project", "1.0.0")
             .add("--target", "Target directory", "-t")
             .add("--force", "Overwrite existing files")
         val command: Command = BuilderBackedCommand(definition)
 
         assertEquals("init", command.name)
         assertEquals("Initialize a new project", command.description)
+        assertEquals("1.0.0", command.version)
         assertEquals("--target", command.options[0].parameter)
         assertEquals("Target directory", command.options[0].description)
         assertEquals("-t", command.options[0].alias)
@@ -62,7 +67,7 @@ internal class CommandIntegrationTest {
 
     @Test
     fun concreteImplementationOwnsExecution() {
-        val definition = CommandBuilder.create("init", "Initialize a new project")
+        val definition = CommandBuilder.create("init", "Initialize a new project", "1.0.0")
             .add("--target", "Target directory", "-t")
         val command = BuilderBackedCommand(definition)
         val commandContract: Command = command
@@ -75,7 +80,7 @@ internal class CommandIntegrationTest {
 
     @Test
     fun invalidBuilderDefinitionIsRejectedBeforeCommandUse() {
-        val definition = CommandBuilder.create("init")
+        val definition = CommandBuilder.create("init", version = "1.0.0")
             .add("--target", "Target directory", "-t")
 
         assertThrows(IllegalArgumentException::class.java) {
