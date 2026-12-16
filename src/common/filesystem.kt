@@ -26,6 +26,13 @@ object FileSystem {
     }
 
     /**
+     * Returns whether a path exists.
+     */
+    fun exists(path: Path): Boolean {
+        return Files.exists(path)
+    }
+
+    /**
      * Resolves and validates a target directory.
      *
      * When no target is supplied, the current working directory is used.
@@ -47,9 +54,7 @@ object FileSystem {
             validateTargetDirectory(currentDirectory)
             return currentDirectory
         }
-        if (target.isBlank()) {
-            throw IllegalArgumentException("Target directory must not be empty.")
-        }
+        require(target.isNotBlank()) { "Target directory must not be empty." }
         rejectForeignPathSyntax(target)
         val targetPath = parsePath(target)
         val resolvedPath = resolveAgainstWorkingDirectory(targetPath)
@@ -117,12 +122,8 @@ object FileSystem {
     }
 
     private fun parsePath(target: String): Path {
-        val expandedHomePath = expandHomeDirectory(target)
         try {
-            if (expandedHomePath != null) {
-                return expandedHomePath
-            }
-            return Paths.get(target)
+            return expandHomeDirectory(target) ?: Paths.get(target)
         } catch (exception: InvalidPathException) {
             throw IllegalArgumentException(
                 "Invalid target path '$target': ${exception.reason}.",
@@ -188,10 +189,7 @@ object FileSystem {
     }
 
     private fun isWindowsPlatform(): Boolean {
-        val osName = System.getProperty("os.name")
-        if (osName == null) {
-            return false
-        }
+        val osName = System.getProperty("os.name") ?: return false
         return osName.lowercase().contains("win")
     }
 
