@@ -6,11 +6,11 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
-import java.io.IOException
 import java.nio.charset.StandardCharsets
 import java.nio.file.AccessDeniedException
 import java.nio.file.FileAlreadyExistsException
 import java.nio.file.Files
+import java.nio.file.InvalidPathException
 import java.nio.file.NoSuchFileException
 import java.nio.file.NotDirectoryException
 import java.nio.file.Path
@@ -51,6 +51,7 @@ internal class FileSystemTest {
 
         val expected = tempDir.toAbsolutePath().normalize()
         val relativePath = workingDirectory.relativize(expected)
+        assumeTrue(relativePath.toString().isNotEmpty())
 
         val resolved = FileSystem.resolveTargetDirectory(relativePath.toString())
 
@@ -156,6 +157,15 @@ internal class FileSystemTest {
     }
 
     @Test
+    fun reportsPathExistence() {
+        val existing = tempDir.resolve("existing")
+        FileSystem.createDirectory(existing)
+
+        assertTrue(FileSystem.exists(existing))
+        assertFalse(FileSystem.exists(tempDir.resolve("missing")))
+    }
+
+    @Test
     fun createsDirectoryAndWritesUtf8FileWithoutOverwriting() {
         val directory = tempDir.resolve("created")
         FileSystem.createDirectory(directory)
@@ -202,6 +212,6 @@ internal class FileSystemTest {
             FileSystem.resolveTargetDirectory("bad\u0000name")
         }
 
-        assertTrue(exception.cause is java.nio.file.InvalidPathException)
+        assertTrue(exception.cause is InvalidPathException)
     }
 }
