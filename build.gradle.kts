@@ -30,7 +30,7 @@ application {
 graalvmNative {
     binaries {
         named("main") {
-            imageName.set("vantools")
+            imageName.set("van")
         }
     }
 }
