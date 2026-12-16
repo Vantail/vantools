@@ -10,6 +10,8 @@ import java.io.BufferedReader
 import java.io.PrintWriter
 import java.io.StringReader
 import java.io.StringWriter
+import java.nio.charset.StandardCharsets
+import java.nio.file.FileAlreadyExistsException
 import java.nio.file.Files
 import java.nio.file.NoSuchFileException
 import java.nio.file.Path
@@ -188,5 +190,87 @@ internal class InitCommandTest {
         }
 
         assertFalse(Files.exists(tempDir.resolve("vantail-plugin")))
+    }
+
+    @Test
+    fun createsProjectWithLongTargetOption() {
+        val output = runCommand(
+            listOf("--target", tempDir.toString()),
+            "myPlugin123\n0.1.0\nindex.js\n",
+        )
+
+        val projectDirectory = tempDir.resolve("vantail-plugin")
+        assertTrue(Files.isDirectory(projectDirectory))
+
+        val manifestFile = projectDirectory.resolve("manifest.json")
+        assertTrue(Files.isRegularFile(manifestFile))
+        val expectedManifest = "{\n" +
+            "  \"name\": \"myPlugin123\",\n" +
+            "  \"version\": \"0.1.0\",\n" +
+            "  \"entrypoint\": \"index.js\"\n" +
+            "}\n"
+        assertEquals(expectedManifest, Files.readString(manifestFile, StandardCharsets.UTF_8))
+
+        val distDirectory = projectDirectory.resolve("dist")
+        assertTrue(Files.isDirectory(distDirectory))
+        Files.newDirectoryStream(distDirectory).use { stream ->
+            assertFalse(stream.iterator().hasNext())
+        }
+
+        assertTrue(output.contains("Package name: "))
+        assertTrue(output.contains("Package version: "))
+        assertTrue(output.contains("Entrypoint: "))
+        assertTrue(output.contains("Created Vantail plugin project at $projectDirectory"))
+    }
+
+    @Test
+    fun createsProjectWithShortTargetOptionAndEntrypointWithoutExtension() {
+        runCommand(
+            listOf("-t", tempDir.toString()),
+            "Plugin2026\n10.20.30\nindex\n",
+        )
+
+        val manifestFile = tempDir.resolve("vantail-plugin").resolve("manifest.json")
+        val manifest = Files.readString(manifestFile, StandardCharsets.UTF_8)
+        assertTrue(manifest.contains("\"name\": \"Plugin2026\""))
+        assertTrue(manifest.contains("\"version\": \"10.20.30\""))
+        assertTrue(manifest.contains("\"entrypoint\": \"index\""))
+    }
+
+    @Test
+    fun escapesEntrypointValueInCreatedManifest() {
+        runCommand(
+            listOf("--target", tempDir.toString()),
+            "myPlugin\n1.2.3\nindex\".js\n",
+        )
+
+        val manifestFile = tempDir.resolve("vantail-plugin").resolve("manifest.json")
+        val expectedManifest = "{\n" +
+            "  \"name\": \"myPlugin\",\n" +
+            "  \"version\": \"1.2.3\",\n" +
+            "  \"entrypoint\": \"index\\\".js\"\n" +
+            "}\n"
+        assertEquals(expectedManifest, Files.readString(manifestFile, StandardCharsets.UTF_8))
+    }
+
+    @Test
+    fun refusesExistingProjectDirectoryWithoutModifyingIt() {
+        val projectDirectory = tempDir.resolve("vantail-plugin")
+        Files.createDirectory(projectDirectory)
+        val existingFile = projectDirectory.resolve("existing.txt")
+        Files.writeString(existingFile, "keep")
+
+        assertThrows(FileAlreadyExistsException::class.java) {
+            runCommand(
+                listOf("--target", tempDir.toString()),
+                "myPlugin\n0.1.0\nindex.js\n",
+            )
+        }
+
+        assertTrue(Files.isDirectory(projectDirectory))
+        assertTrue(Files.isRegularFile(existingFile))
+        assertEquals("keep", Files.readString(existingFile, StandardCharsets.UTF_8))
+        assertFalse(Files.exists(projectDirectory.resolve("manifest.json")))
+        assertFalse(Files.exists(projectDirectory.resolve("dist")))
     }
 }
