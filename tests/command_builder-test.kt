@@ -9,31 +9,27 @@ import org.junit.jupiter.api.Test
  * Verifies the command metadata and parameter definitions built by CommandBuilder.
  */
 internal class CommandBuilderTest {
-    private fun builder(): CommandBuilder = CommandBuilder.create("init", version = "1.0.0")
-
     @Test
     fun createsCommandWithoutDescription() {
-        val builder = CommandBuilder.create("init", version = "1.0.0")
+        val builder = CommandBuilder.create("init")
 
         assertEquals("init", builder.name)
         assertNull(builder.description)
-        assertEquals("1.0.0", builder.version)
         assertTrue(builder.options.isEmpty())
     }
 
     @Test
     fun createsCommandWithDescription() {
-        val builder = CommandBuilder.create("init", "Initialize a new project", "1.0.0")
+        val builder = CommandBuilder.create("init", "Initialize a new project")
 
         assertEquals("init", builder.name)
         assertEquals("Initialize a new project", builder.description)
-        assertEquals("1.0.0", builder.version)
         assertTrue(builder.options.isEmpty())
     }
 
     @Test
     fun addsParameterWithoutAlias() {
-        val builder = CommandBuilder.create("init", version = "1.0.0")
+        val builder = CommandBuilder.create("init")
             .add("--force", "Overwrite existing files")
 
         assertEquals(1, builder.options.size)
@@ -44,7 +40,7 @@ internal class CommandBuilderTest {
 
     @Test
     fun addsParameterWithAlias() {
-        val builder = CommandBuilder.create("init", version = "1.0.0")
+        val builder = CommandBuilder.create("init")
             .add("--target", "Target directory", "-t")
 
         assertEquals(1, builder.options.size)
@@ -55,14 +51,13 @@ internal class CommandBuilderTest {
 
     @Test
     fun chainsMultipleParametersInOrder() {
-        val builder = CommandBuilder.create("init", "Initialize a new project", "1.0.0")
+        val builder = CommandBuilder.create("init", "Initialize a new project")
             .add("--target", "Target directory", "-t")
             .add("--force", "Overwrite existing files")
             .add("--yes", "Confirm all prompts", "-y")
 
         assertEquals("init", builder.name)
         assertEquals("Initialize a new project", builder.description)
-        assertEquals("1.0.0", builder.version)
         assertEquals(3, builder.options.size)
         assertEquals("--target", builder.options[0].parameter)
         assertEquals("-t", builder.options[0].alias)
@@ -74,7 +69,7 @@ internal class CommandBuilderTest {
 
     @Test
     fun keepsOriginalBuilderUnchangedWhenAdding() {
-        val original = CommandBuilder.create("init", version = "1.0.0")
+        val original = CommandBuilder.create("init")
         val extended = original.add("--target", "Target directory", "-t")
 
         assertTrue(original.options.isEmpty())
@@ -85,33 +80,26 @@ internal class CommandBuilderTest {
     @Test
     fun rejectsBlankCommandName() {
         assertThrows(IllegalArgumentException::class.java) {
-            CommandBuilder.create("", version = "1.0.0")
+            CommandBuilder.create("")
         }
         assertThrows(IllegalArgumentException::class.java) {
-            CommandBuilder.create("   ", version = "1.0.0")
-        }
-    }
-
-    @Test
-    fun rejectsBlankCommandVersion() {
-        assertThrows(IllegalArgumentException::class.java) {
-            CommandBuilder.create("init", version = "")
-        }
-        assertThrows(IllegalArgumentException::class.java) {
-            CommandBuilder.create("init", version = "   ")
+            CommandBuilder.create("   ")
         }
     }
 
     @Test
     fun rejectsBlankProvidedDescription() {
         assertThrows(IllegalArgumentException::class.java) {
-            CommandBuilder.create("init", "   ", "1.0.0")
+            CommandBuilder.create("init", "")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            CommandBuilder.create("init", "   ")
         }
     }
 
     @Test
     fun rejectsBlankParameterAndDescription() {
-        val builder = builder()
+        val builder = CommandBuilder.create("init")
 
         assertThrows(IllegalArgumentException::class.java) {
             builder.add("", "Target directory")
@@ -129,7 +117,7 @@ internal class CommandBuilderTest {
 
     @Test
     fun rejectsBlankAlias() {
-        val builder = builder()
+        val builder = CommandBuilder.create("init")
 
         assertThrows(IllegalArgumentException::class.java) {
             builder.add("--target", "Target directory", "")
@@ -141,7 +129,7 @@ internal class CommandBuilderTest {
 
     @Test
     fun rejectsAliasEqualToParameter() {
-        val builder = builder()
+        val builder = CommandBuilder.create("init")
 
         assertThrows(IllegalArgumentException::class.java) {
             builder.add("--force", "Overwrite existing files", "--force")
@@ -150,7 +138,7 @@ internal class CommandBuilderTest {
 
     @Test
     fun rejectsDuplicateParameter() {
-        val builder = builder()
+        val builder = CommandBuilder.create("init")
             .add("--target", "Target directory", "-t")
 
         assertThrows(IllegalArgumentException::class.java) {
@@ -160,7 +148,7 @@ internal class CommandBuilderTest {
 
     @Test
     fun rejectsDuplicateAlias() {
-        val builder = builder()
+        val builder = CommandBuilder.create("init")
             .add("--target", "Target directory", "-t")
 
         assertThrows(IllegalArgumentException::class.java) {
@@ -170,7 +158,7 @@ internal class CommandBuilderTest {
 
     @Test
     fun rejectsAliasConflictingWithExistingParameter() {
-        val builder = builder()
+        val builder = CommandBuilder.create("init")
             .add("--target", "Target directory")
 
         assertThrows(IllegalArgumentException::class.java) {
@@ -180,7 +168,7 @@ internal class CommandBuilderTest {
 
     @Test
     fun rejectsParameterConflictingWithExistingAlias() {
-        val builder = builder()
+        val builder = CommandBuilder.create("init")
             .add("--target", "Target directory", "-t")
 
         assertThrows(IllegalArgumentException::class.java) {
