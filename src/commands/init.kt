@@ -1,5 +1,6 @@
 package commands
 
+import common.FileSystem
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.io.PrintWriter
@@ -43,7 +44,10 @@ class InitCommand(
             printVersion()
             return
         }
-        throw UnsupportedOperationException("Interactive project creation is not implemented yet.")
+        val targetDirectory = FileSystem.resolveTargetDirectory(parsedArguments.target)
+        throw UnsupportedOperationException(
+            "Interactive project creation in '$targetDirectory' is not implemented yet.",
+        )
     }
 
     private fun parseArguments(arguments: List<String>): ParsedArguments {
