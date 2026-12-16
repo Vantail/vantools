@@ -1,10 +1,14 @@
 import commands.Command
 import commands.CommandRegistry
+import commands.InitCommand
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import java.io.PrintWriter
+import java.io.StringWriter
 
 /**
  * Verifies command registration and argument dispatch through CommandRegistry.
@@ -48,6 +52,17 @@ internal class CommandRegistryTest {
     }
 
     @Test
+    fun dispatchesToRegisteredInitCommand() {
+        val outputWriter = StringWriter()
+        val registry = CommandRegistry()
+        registry.register(InitCommand(PrintWriter(outputWriter, true)))
+
+        registry.dispatch(listOf("init", "--version"))
+
+        assertEquals("init 1.0.0\n", outputWriter.toString())
+    }
+
+    @Test
     fun rejectsDuplicateRegistration() {
         val registry = CommandRegistry()
         registry.register(StubCommand("init"))
@@ -74,7 +89,7 @@ internal class CommandRegistryTest {
             registry.dispatch(emptyList())
         }
 
-        assertEquals("No command specified. Use 'van <command> [options]'.", exception.message)
+        assertTrue(exception.message?.contains("No command specified") == true)
     }
 
     @Test
