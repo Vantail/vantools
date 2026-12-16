@@ -1,10 +1,19 @@
 package commands
 
 import common.FileSystem
+import common.Manifest
+import common.serializeManifest
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.io.PrintWriter
 import java.nio.charset.StandardCharsets
+import java.nio.file.FileAlreadyExistsException
+import java.nio.file.Files
+import java.nio.file.Path
+
+private const val PROJECT_DIRECTORY_NAME = "vantail-plugin"
+private const val DIST_DIRECTORY_NAME = "dist"
+private const val MANIFEST_FILE_NAME = "manifest.json"
 
 /**
  * Interactive command that creates a new Vantail plugin project.
@@ -48,9 +57,26 @@ class InitCommand(
         val packageName = validatePackageName(prompt("Package name: "))
         val packageVersion = validatePackageVersion(prompt("Package version: "))
         val entrypoint = validateEntrypoint(prompt("Entrypoint: "))
-        throw UnsupportedOperationException(
-            "Project creation for '$packageName' $packageVersion ($entrypoint) in '$targetDirectory' is not implemented yet.",
-        )
+        val manifest = Manifest(packageName, packageVersion, entrypoint)
+        val projectDirectory = createProject(targetDirectory, manifest)
+        output.println("Created Vantail plugin project at $projectDirectory")
+        output.flush()
+    }
+
+    private fun createProject(targetDirectory: Path, manifest: Manifest): Path {
+        val projectDirectory = targetDirectory.resolve(PROJECT_DIRECTORY_NAME)
+        if (Files.exists(projectDirectory)) {
+            throw FileAlreadyExistsException(
+                projectDirectory.toString(),
+                null,
+                "Project directory already exists.",
+            )
+        }
+        val manifestContent = serializeManifest(manifest)
+        FileSystem.createDirectory(projectDirectory)
+        FileSystem.createDirectory(projectDirectory.resolve(DIST_DIRECTORY_NAME))
+        FileSystem.writeUtf8File(projectDirectory.resolve(MANIFEST_FILE_NAME), manifestContent)
+        return projectDirectory
     }
 
     private fun prompt(label: String): String? {
