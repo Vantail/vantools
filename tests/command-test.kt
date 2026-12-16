@@ -16,7 +16,6 @@ internal class CommandTest {
     private class RecordingCommand(
         override val name: String,
         override val description: String?,
-        override val version: String,
         override val options: List<Command.Option>,
     ) : Command {
         var receivedArguments: List<String>? = null
@@ -30,11 +29,10 @@ internal class CommandTest {
     @Test
     fun exposesCommandMetadata() {
         val option = StubOption("--target", "Target directory", "-t")
-        val command = RecordingCommand("init", "Initialize a new project", "1.0.0", listOf(option))
+        val command = RecordingCommand("init", "Initialize a new project", listOf(option))
 
         assertEquals("init", command.name)
         assertEquals("Initialize a new project", command.description)
-        assertEquals("1.0.0", command.version)
         assertEquals(1, command.options.size)
         assertEquals("--target", command.options[0].parameter)
         assertEquals("Target directory", command.options[0].description)
@@ -44,7 +42,7 @@ internal class CommandTest {
     @Test
     fun allowsMissingDescriptionAndAlias() {
         val option = StubOption("--force", "Overwrite existing files", null)
-        val command = RecordingCommand("init", null, "1.0.0", listOf(option))
+        val command = RecordingCommand("init", null, listOf(option))
 
         assertNull(command.description)
         assertNull(command.options[0].alias)
@@ -52,7 +50,7 @@ internal class CommandTest {
 
     @Test
     fun passesArgumentsToExecute() {
-        val command = RecordingCommand("init", null, "1.0.0", emptyList())
+        val command = RecordingCommand("init", null, emptyList())
         val arguments = listOf("--target", "output")
 
         command.execute(arguments)
