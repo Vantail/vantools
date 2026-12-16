@@ -1,3 +1,4 @@
+package commands
 /**
  * Declarative immutable builder for command metadata and parameters.
  *

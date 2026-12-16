@@ -1,3 +1,4 @@
+package commands
 /**
  * Contract for an executable Vantools command.
  *
