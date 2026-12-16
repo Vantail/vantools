@@ -1,24 +1,35 @@
 import commands.InitCommand
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.io.BufferedReader
 import java.io.PrintWriter
+import java.io.StringReader
 import java.io.StringWriter
+import java.nio.file.Files
+import java.nio.file.NoSuchFileException
+import java.nio.file.Path
 
 /**
- * Verifies the init command interface, options, and argument handling.
+ * Verifies the init command interface, options, prompts, and input handling.
  */
 internal class InitCommandTest {
-    private fun createCommand(): Pair<InitCommand, StringWriter> {
+    @TempDir
+    lateinit var tempDir: Path
+
+    private fun createCommand(inputText: String = ""): Pair<InitCommand, StringWriter> {
         val outputWriter = StringWriter()
         val output = PrintWriter(outputWriter, true)
-        return Pair(InitCommand(output), outputWriter)
+        val inputReader = BufferedReader(StringReader(inputText))
+        return Pair(InitCommand(output, inputReader), outputWriter)
     }
 
-    private fun runCommand(arguments: List<String>): String {
-        val (command, outputWriter) = createCommand()
+    private fun runCommand(arguments: List<String>, inputText: String = ""): String {
+        val (command, outputWriter) = createCommand(inputText)
         command.execute(arguments)
         return outputWriter.toString()
     }
@@ -106,5 +117,76 @@ internal class InitCommandTest {
         assertThrows(IllegalArgumentException::class.java) {
             runCommand(listOf("--version", "--version"))
         }
+    }
+
+    @Test
+    fun promptsForRequiredValuesInOrder() {
+        val output = runCommand(
+            listOf("--target", tempDir.toString()),
+            "myPlugin123\n0.1.0\nindex.js\n",
+        )
+
+        val nameIndex = output.indexOf("Package name: ")
+        val versionIndex = output.indexOf("Package version: ")
+        val entrypointIndex = output.indexOf("Entrypoint: ")
+        assertTrue(nameIndex >= 0)
+        assertTrue(versionIndex > nameIndex)
+        assertTrue(entrypointIndex > versionIndex)
+    }
+
+    @Test
+    fun rejectsEmptyInputForEveryPrompt() {
+        assertThrows(IllegalArgumentException::class.java) {
+            runCommand(listOf("--target", tempDir.toString()), "")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            runCommand(listOf("--target", tempDir.toString()), "\n")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            runCommand(listOf("--target", tempDir.toString()), "myPlugin\n\nindex.js\n")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            runCommand(listOf("--target", tempDir.toString()), "myPlugin\n0.1.0\n\n")
+        }
+
+        assertFalse(Files.exists(tempDir.resolve("vantail-plugin")))
+    }
+
+    @Test
+    fun rejectsInvalidInputWithoutCreatingProject() {
+        assertThrows(IllegalArgumentException::class.java) {
+            runCommand(
+                listOf("--target", tempDir.toString()),
+                "my-plugin\n0.1.0\nindex.js\n",
+            )
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            runCommand(
+                listOf("--target", tempDir.toString()),
+                "myPlugin\n1.0\nindex.js\n",
+            )
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            runCommand(
+                listOf("--target", tempDir.toString()),
+                "myPlugin\n0.1.0\ndist/index.js\n",
+            )
+        }
+
+        assertFalse(Files.exists(tempDir.resolve("vantail-plugin")))
+    }
+
+    @Test
+    fun rejectsInvalidTargetBeforePrompting() {
+        val missingTarget = tempDir.resolve("missing")
+
+        assertThrows(NoSuchFileException::class.java) {
+            runCommand(
+                listOf("--target", missingTarget.toString()),
+                "myPlugin\n0.1.0\nindex.js\n",
+            )
+        }
+
+        assertFalse(Files.exists(tempDir.resolve("vantail-plugin")))
     }
 }
