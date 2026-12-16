@@ -64,46 +64,6 @@ class InitCommand(
         output.flush()
     }
 
-    private fun createProject(targetDirectory: Path, manifest: Manifest): Path {
-        val projectDirectory = targetDirectory.resolve(PROJECT_DIRECTORY_NAME)
-        if (Files.exists(projectDirectory)) {
-            throw FileAlreadyExistsException(
-                projectDirectory.toString(),
-                null,
-                "Project directory already exists.",
-            )
-        }
-        val manifestContent = serializeManifest(manifest)
-        var projectCreated = false
-        try {
-            FileSystem.createDirectory(projectDirectory)
-            projectCreated = true
-            FileSystem.createDirectory(projectDirectory.resolve(DIST_DIRECTORY_NAME))
-            FileSystem.writeUtf8File(projectDirectory.resolve(MANIFEST_FILE_NAME), manifestContent)
-        } catch (exception: IOException) {
-            if (projectCreated) {
-                cleanupCreatedProject(projectDirectory, exception)
-            }
-            throw exception
-        } catch (exception: SecurityException) {
-            if (projectCreated) {
-                cleanupCreatedProject(projectDirectory, exception)
-            }
-            throw exception
-        }
-        return projectDirectory
-    }
-
-    private fun cleanupCreatedProject(projectDirectory: Path, originalException: Exception) {
-        try {
-            FileSystem.deleteRecursively(projectDirectory)
-        } catch (cleanupException: IOException) {
-            originalException.addSuppressed(cleanupException)
-        } catch (cleanupException: SecurityException) {
-            originalException.addSuppressed(cleanupException)
-        }
-    }
-
     private fun prompt(label: String): String? {
         output.print(label)
         output.flush()
@@ -193,6 +153,87 @@ class InitCommand(
         val help: Boolean,
         val version: Boolean,
     )
+}
+
+/**
+ * Filesystem operations required to create a plugin project.
+ */
+internal interface ProjectFileOperations {
+    fun createDirectory(path: Path)
+    fun writeUtf8File(path: Path, content: String)
+    fun deleteRecursively(path: Path)
+}
+
+private object DefaultProjectFileOperations : ProjectFileOperations {
+    override fun createDirectory(path: Path) {
+        FileSystem.createDirectory(path)
+    }
+
+    override fun writeUtf8File(path: Path, content: String) {
+        FileSystem.writeUtf8File(path, content)
+    }
+
+    override fun deleteRecursively(path: Path) {
+        FileSystem.deleteRecursively(path)
+    }
+}
+
+/**
+ * Creates a plugin project directory with its manifest and empty dist directory.
+ *
+ * @param targetDirectory the validated parent directory.
+ * @param manifest the manifest values to write.
+ * @param fileOperations the filesystem operations to use.
+ * @return the created project directory.
+ * @throws FileAlreadyExistsException when the project directory already exists.
+ * @throws IOException when project creation fails.
+ */
+internal fun createProject(
+    targetDirectory: Path,
+    manifest: Manifest,
+    fileOperations: ProjectFileOperations = DefaultProjectFileOperations,
+): Path {
+    val projectDirectory = targetDirectory.resolve(PROJECT_DIRECTORY_NAME)
+    if (Files.exists(projectDirectory)) {
+        throw FileAlreadyExistsException(
+            projectDirectory.toString(),
+            null,
+            "Project directory already exists.",
+        )
+    }
+    val manifestContent = serializeManifest(manifest)
+    var projectCreated = false
+    try {
+        fileOperations.createDirectory(projectDirectory)
+        projectCreated = true
+        fileOperations.createDirectory(projectDirectory.resolve(DIST_DIRECTORY_NAME))
+        fileOperations.writeUtf8File(projectDirectory.resolve(MANIFEST_FILE_NAME), manifestContent)
+    } catch (exception: IOException) {
+        if (projectCreated) {
+            cleanupCreatedProject(projectDirectory, exception, fileOperations)
+        }
+        throw exception
+    } catch (exception: SecurityException) {
+        if (projectCreated) {
+            cleanupCreatedProject(projectDirectory, exception, fileOperations)
+        }
+        throw exception
+    }
+    return projectDirectory
+}
+
+private fun cleanupCreatedProject(
+    projectDirectory: Path,
+    originalException: Exception,
+    fileOperations: ProjectFileOperations,
+) {
+    try {
+        fileOperations.deleteRecursively(projectDirectory)
+    } catch (cleanupException: IOException) {
+        originalException.addSuppressed(cleanupException)
+    } catch (cleanupException: SecurityException) {
+        originalException.addSuppressed(cleanupException)
+    }
 }
 
 /**
