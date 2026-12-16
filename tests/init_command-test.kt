@@ -1,4 +1,8 @@
 import commands.InitCommand
+import commands.ProjectFileOperations
+import commands.createProject
+import common.FileSystem
+import common.Manifest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
@@ -7,6 +11,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.BufferedReader
+import java.io.IOException
 import java.io.PrintWriter
 import java.io.StringReader
 import java.io.StringWriter
@@ -272,5 +277,56 @@ internal class InitCommandTest {
         assertEquals("keep", Files.readString(existingFile, StandardCharsets.UTF_8))
         assertFalse(Files.exists(projectDirectory.resolve("manifest.json")))
         assertFalse(Files.exists(projectDirectory.resolve("dist")))
+    }
+
+    @Test
+    fun cleansUpPartiallyCreatedProjectOnFailure() {
+        val failingOperations = object : ProjectFileOperations {
+            override fun createDirectory(path: Path) {
+                FileSystem.createDirectory(path)
+            }
+
+            override fun writeUtf8File(path: Path, content: String) {
+                throw IOException("simulated manifest write failure")
+            }
+
+            override fun deleteRecursively(path: Path) {
+                FileSystem.deleteRecursively(path)
+            }
+        }
+        val manifest = Manifest("myPlugin", "0.1.0", "index.js")
+
+        val exception = assertThrows(IOException::class.java) {
+            createProject(tempDir, manifest, failingOperations)
+        }
+
+        assertEquals("simulated manifest write failure", exception.message)
+        assertFalse(Files.exists(tempDir.resolve("vantail-plugin")))
+    }
+
+    @Test
+    fun preservesOriginalFailureWhenCleanupFails() {
+        val failingOperations = object : ProjectFileOperations {
+            override fun createDirectory(path: Path) {
+                FileSystem.createDirectory(path)
+            }
+
+            override fun writeUtf8File(path: Path, content: String) {
+                throw IOException("simulated manifest write failure")
+            }
+
+            override fun deleteRecursively(path: Path) {
+                throw IOException("simulated cleanup failure")
+            }
+        }
+        val manifest = Manifest("myPlugin", "0.1.0", "index.js")
+
+        val exception = assertThrows(IOException::class.java) {
+            createProject(tempDir, manifest, failingOperations)
+        }
+
+        assertEquals("simulated manifest write failure", exception.message)
+        assertEquals(1, exception.suppressed.size)
+        assertEquals("simulated cleanup failure", exception.suppressed[0].message)
     }
 }
