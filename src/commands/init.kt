@@ -4,6 +4,7 @@ import common.FileSystem
 import common.Manifest
 import common.serializeManifest
 import java.io.BufferedReader
+import java.io.IOException
 import java.io.InputStreamReader
 import java.io.PrintWriter
 import java.nio.charset.StandardCharsets
@@ -73,10 +74,34 @@ class InitCommand(
             )
         }
         val manifestContent = serializeManifest(manifest)
-        FileSystem.createDirectory(projectDirectory)
-        FileSystem.createDirectory(projectDirectory.resolve(DIST_DIRECTORY_NAME))
-        FileSystem.writeUtf8File(projectDirectory.resolve(MANIFEST_FILE_NAME), manifestContent)
+        var projectCreated = false
+        try {
+            FileSystem.createDirectory(projectDirectory)
+            projectCreated = true
+            FileSystem.createDirectory(projectDirectory.resolve(DIST_DIRECTORY_NAME))
+            FileSystem.writeUtf8File(projectDirectory.resolve(MANIFEST_FILE_NAME), manifestContent)
+        } catch (exception: IOException) {
+            if (projectCreated) {
+                cleanupCreatedProject(projectDirectory, exception)
+            }
+            throw exception
+        } catch (exception: SecurityException) {
+            if (projectCreated) {
+                cleanupCreatedProject(projectDirectory, exception)
+            }
+            throw exception
+        }
         return projectDirectory
+    }
+
+    private fun cleanupCreatedProject(projectDirectory: Path, originalException: Exception) {
+        try {
+            FileSystem.deleteRecursively(projectDirectory)
+        } catch (cleanupException: IOException) {
+            originalException.addSuppressed(cleanupException)
+        } catch (cleanupException: SecurityException) {
+            originalException.addSuppressed(cleanupException)
+        }
     }
 
     private fun prompt(label: String): String? {
