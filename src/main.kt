@@ -11,28 +11,20 @@ fun main(arguments: Array<String>) {
     val registry = CommandRegistry()
     registry.register(InitCommand())
 
-    val argumentList = ArrayList<String>()
-    for (argument in arguments) {
-        argumentList.add(argument)
-    }
-
     try {
-        registry.dispatch(argumentList)
+        registry.dispatch(arguments.toList())
     } catch (exception: IllegalArgumentException) {
-        reportError(exception.message ?: "Invalid input.")
-        exitProcess(1)
+        fail(exception.message ?: "Invalid input.")
     } catch (exception: NotDirectoryException) {
-        reportError("Target is not a directory: $exception")
-        exitProcess(1)
+        fail("Target is not a directory: ${exception.file}")
     } catch (exception: IOException) {
-        reportError(exception.message ?: "A filesystem error occurred.")
-        exitProcess(1)
+        fail(exception.message ?: "A filesystem error occurred.")
     } catch (exception: SecurityException) {
-        reportError(exception.message ?: "Permission denied.")
-        exitProcess(1)
+        fail(exception.message ?: "Permission denied.")
     }
 }
 
-private fun reportError(message: String) {
+private fun fail(message: String): Nothing {
     System.err.println("Error: $message")
+    exitProcess(1)
 }

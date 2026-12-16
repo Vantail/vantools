@@ -12,6 +12,9 @@ interface Command {
     /** A human-readable description of the command, when supplied. */
     val description: String?
 
+    /** The command-specific version value, for example `1.0.0`. */
+    val version: String
+
     /** The command parameters in declaration order. */
     val options: List<Option>
 
