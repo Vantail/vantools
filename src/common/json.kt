@@ -18,19 +18,13 @@ data class Manifest(
  * @return the formatted JSON object with a trailing newline.
  */
 fun serializeManifest(manifest: Manifest): String {
-    val builder = StringBuilder()
-    builder.append("{\n")
-    builder.append("  \"name\": ")
-    builder.append(encodeJsonString(manifest.name))
-    builder.append(",\n")
-    builder.append("  \"version\": ")
-    builder.append(encodeJsonString(manifest.version))
-    builder.append(",\n")
-    builder.append("  \"entrypoint\": ")
-    builder.append(encodeJsonString(manifest.entrypoint))
-    builder.append("\n")
-    builder.append("}\n")
-    return builder.toString()
+    return buildString {
+        append("{\n")
+        append("  \"name\": ${encodeJsonString(manifest.name)},\n")
+        append("  \"version\": ${encodeJsonString(manifest.version)},\n")
+        append("  \"entrypoint\": ${encodeJsonString(manifest.entrypoint)}\n")
+        append("}\n")
+    }
 }
 
 /**
@@ -40,30 +34,27 @@ fun serializeManifest(manifest: Manifest): String {
  * @return the quoted and escaped JSON string literal.
  */
 fun encodeJsonString(value: String): String {
-    val builder = StringBuilder()
-    builder.append('"')
-    var index = 0
-    while (index < value.length) {
-        val character = value[index]
-        when (character) {
-            '"' -> builder.append("\\\"")
-            '\\' -> builder.append("\\\\")
-            '\b' -> builder.append("\\b")
-            '\u000C' -> builder.append("\\f")
-            '\n' -> builder.append("\\n")
-            '\r' -> builder.append("\\r")
-            '\t' -> builder.append("\\t")
-            else -> {
-                if (character.code < 0x20) {
-                    builder.append("\\u")
-                    builder.append(character.code.toString(16).padStart(4, '0'))
-                } else {
-                    builder.append(character)
+    return buildString {
+        append('"')
+        for (character in value) {
+            when (character) {
+                '"' -> append("\\\"")
+                '\\' -> append("\\\\")
+                '\b' -> append("\\b")
+                '\u000C' -> append("\\f")
+                '\n' -> append("\\n")
+                '\r' -> append("\\r")
+                '\t' -> append("\\t")
+                else -> {
+                    if (character.code < 0x20) {
+                        append("\\u")
+                        append(character.code.toString(16).padStart(4, '0'))
+                    } else {
+                        append(character)
+                    }
                 }
             }
         }
-        index++
+        append('"')
     }
-    builder.append('"')
-    return builder.toString()
 }
