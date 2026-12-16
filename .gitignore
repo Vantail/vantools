@@ -52,9 +52,13 @@ Desktop.ini
 .env.*.local
 
 # Build output
+.gradle/
 dist/
 build/
 out/
+
+# Gradle wrapper
+!gradle/wrapper/gradle-wrapper.jar
 
 # Dependency directories
 node_modules/
