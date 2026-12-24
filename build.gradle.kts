@@ -1,10 +1,15 @@
 plugins {
     java
+    application
     kotlin("jvm") version "2.5.0"
 }
 
 repositories {
     mavenCentral()
+}
+
+application {
+    mainClass = "MainKt"
 }
 
 java {
