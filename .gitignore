@@ -55,3 +55,10 @@ out/
 
 # Dependency directories
 node_modules/
+
+# Gradle
+.gradle/
+.kotlin/
+
+# Keep the Gradle wrapper JAR tracked
+!gradle/wrapper/gradle-wrapper.jar
