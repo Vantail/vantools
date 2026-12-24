@@ -22,11 +22,10 @@ abstract class Command(name: String, description: String) {
             description.isNotBlank() && 
             alias.isNotBlank()) { "Name, Description and Alias should not be blank!" }
     require(alias != name) { "Alias should not be the Name" }
-    require(options.none { option -> name == option.name || name == option.alias || 
-                                     alias == option.name || alias == option.alias })
-    {
-      "Name or Alias already created!"
-    }
+    require(options.none { option -> 
+      name == option.name || name == option.alias || 
+      alias == option.name || alias == option.alias 
+    }) { "Name or Alias already created!" }
     options.add(Option(name, description, alias))
     return this
   }
