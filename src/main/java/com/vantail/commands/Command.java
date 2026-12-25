@@ -1,4 +1,4 @@
-package commands;
+package com.vantail.commands;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -21,7 +21,6 @@ public abstract class Command {
    * @param alias the short option alias, such as {@code -t}
    */
   protected record Option(String name, String description, String alias) {
-
     /**
      * Creates an option and validates its fields.
      *

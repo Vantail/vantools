@@ -9,7 +9,7 @@ repositories {
 }
 
 application {
-    mainClass = "main"
+    mainClass = "com.vantail.Main"
 }
 
 java {
@@ -27,9 +27,6 @@ graalvmNative {
 }
 
 sourceSets {
-    named("main") {
-        java.setSrcDirs(listOf("src"))
-    }
     named("test") {
         java.setSrcDirs(listOf("tests"))
     }

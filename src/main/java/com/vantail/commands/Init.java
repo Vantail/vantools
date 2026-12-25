@@ -1,4 +1,4 @@
-package commands;
+package com.vantail.commands;
 
 /**
  * The {@code init} command.
