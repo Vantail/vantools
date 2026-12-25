@@ -1,7 +1,7 @@
 plugins {
     java
     application
-    kotlin("jvm") version "2.5.0"
+    id("org.graalvm.buildtools.native") version "1.1.21"
 }
 
 repositories {
@@ -9,7 +9,7 @@ repositories {
 }
 
 application {
-    mainClass = "MainKt"
+    mainClass = "main"
 }
 
 java {
@@ -18,14 +18,11 @@ java {
     }
 }
 
-kotlin {
-    jvmToolchain(25)
-
-    sourceSets.named("main") {
-        kotlin.setSrcDirs(listOf("src"))
-    }
-    sourceSets.named("test") {
-        kotlin.setSrcDirs(listOf("tests"))
+graalvmNative {
+    binaries {
+        named("main") {
+            imageName = "van"
+        }
     }
 }
 
@@ -46,4 +43,23 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+}
+
+val checkMacOS = tasks.register("checkMacOS") {
+    description = "Checks that the current operating system is macOS."
+    doLast {
+        if (!System.getProperty("os.name").lowercase().contains("mac")) {
+            throw GradleException("buildMac requires macOS.")
+        }
+    }
+}
+
+tasks.register("buildMac") {
+    group = "build"
+    description = "Builds the native macOS binary with GraalVM Native Image."
+    dependsOn(checkMacOS, tasks.named("nativeCompile"))
+}
+
+tasks.named("nativeCompile") {
+    mustRunAfter(checkMacOS)
 }
