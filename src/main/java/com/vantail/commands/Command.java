@@ -63,7 +63,7 @@ public abstract class Command {
    * @throws IllegalArgumentException if the name or description is blank
    * @throws NullPointerException if the name or description is null
    */
-  Command(String name, String description) {
+  protected Command(String name, String description) {
     if (name.isBlank() || description.isBlank()) {
       throw new IllegalArgumentException("Name or Description should not be blank!");
     }
@@ -91,14 +91,15 @@ public abstract class Command {
    * @throws NullPointerException if any value is null
    */
   protected final Command add(String name, String description, String alias) {
+    Option toAdd = new Option(name, description, alias);
     for (Option option : this.getOptions()) {
-      if (name.equals(option.name()) || name.equals(option.alias())) {
+      if (toAdd.name().equals(option.name()) || toAdd.name().equals(option.alias())) {
         throw new IllegalArgumentException(name + " already used!");
-      } else if (alias.equals(option.alias()) || alias.equals(option.name())) {
+      } else if (toAdd.alias().equals(option.alias()) || toAdd.alias().equals(option.name())) {
         throw new IllegalArgumentException(alias + " already used!");
       }
     }
-    options.add(new Option(name, description, alias));
+    options.add(toAdd);
     return this;
   }
 
