@@ -1,5 +1,13 @@
 import commands.Init;
 
+/**
+ * Application entry point for the vantools command-line tool.
+ *
+ * <p>Creates the {@code init} command and runs it. Any exception is printed
+ * to standard error.
+ *
+ * @param args the command-line arguments, currently unused
+ */
 public static void main(String[] args) {
   try {
     Init init = new Init();
