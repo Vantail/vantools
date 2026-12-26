@@ -10,8 +10,6 @@ import com.vantail.commands.Init;
  */
 public class Main {
 
-  private Main() {}
-
   /**
    * Runs the vantools command-line tool.
    *
