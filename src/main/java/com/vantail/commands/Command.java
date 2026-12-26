@@ -3,6 +3,7 @@ package com.vantail.commands;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Base class for all commands in the vantools command-line tool.
@@ -64,8 +65,13 @@ public abstract class Command {
    * @throws NullPointerException if the name or description is null
    */
   protected Command(String name, String description) {
-    if (name.isBlank() || description.isBlank()) {
-      throw new IllegalArgumentException("Name or Description should not be blank!");
+    Objects.requireNonNull(name, "name");
+    Objects.requireNonNull(description, "description");
+    if (name.isBlank()) {
+      throw new IllegalArgumentException("Name should not be blank!");
+    }
+    if (description.isBlank()) {
+      throw new IllegalArgumentException("Description should not be blank!");
     }
 
     this.name = name;

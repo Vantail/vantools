@@ -42,7 +42,7 @@ class CommandTest {
         assertThrows(
             IllegalArgumentException.class, () -> new TestCommand(name, "Test command"));
 
-    assertEquals("Name or Description should not be blank!", error.getMessage());
+    assertEquals("Name should not be blank!", error.getMessage());
   }
 
   @ParameterizedTest
@@ -52,7 +52,7 @@ class CommandTest {
         assertThrows(
             IllegalArgumentException.class, () -> new TestCommand("test", description));
 
-    assertEquals("Name or Description should not be blank!", error.getMessage());
+    assertEquals("Description should not be blank!", error.getMessage());
   }
 
   @Test
