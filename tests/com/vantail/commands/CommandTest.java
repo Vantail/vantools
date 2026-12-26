@@ -42,7 +42,7 @@ class CommandTest {
         assertThrows(
             IllegalArgumentException.class, () -> new TestCommand(name, "Test command"));
 
-    assertEquals("Name should not be blank!", error.getMessage());
+    assertEquals("Command: Name should not be blank!", error.getMessage());
   }
 
   @ParameterizedTest
@@ -52,7 +52,7 @@ class CommandTest {
         assertThrows(
             IllegalArgumentException.class, () -> new TestCommand("test", description));
 
-    assertEquals("Description should not be blank!", error.getMessage());
+    assertEquals("Command: Description should not be blank!", error.getMessage());
   }
 
   @Test
@@ -90,7 +90,7 @@ class CommandTest {
     TestCommand command = new TestCommand();
 
     assertAddRejected(
-        command, "--same", "Test option", "--same", "Alias should not be the Name!");
+        command, "--same", "Test option", "--same", "Option: Alias should not be the Name!");
     assertEquals(2, command.getOptions().size());
   }
 
@@ -99,7 +99,7 @@ class CommandTest {
     TestCommand command = new TestCommand();
 
     assertAddRejected(
-        command, "--version", "Version?", "--version", "Alias should not be the Name!");
+        command, "--version", "Version?", "--version", "Option: Alias should not be the Name!");
     assertEquals(2, command.getOptions().size());
   }
 
@@ -143,15 +143,17 @@ class CommandTest {
   @Test
   void addRejectsBlankValues() {
     TestCommand command = new TestCommand();
-    String message = "Name, Description or Alias should not be blank!";
+    String nameMessage = "Option: Name should not be blank!";
+    String descriptionMessage = "Option: Description should not be blank!";
+    String aliasMessage = "Option: Alias should not be blank!";
 
-    assertAddRejected(command, "", "Test option", "-x", message);
-    assertAddRejected(command, "   ", "Test option", "-x", message);
-    assertAddRejected(command, "--option", "", "-x", message);
-    assertAddRejected(command, "--option", "   ", "-x", message);
-    assertAddRejected(command, "--option", "Test option", "", message);
-    assertAddRejected(command, "--option", "Test option", "   ", message);
-    assertAddRejected(command, "", "Test option", "", message);
+    assertAddRejected(command, "", "Test option", "-x", nameMessage);
+    assertAddRejected(command, "   ", "Test option", "-x", nameMessage);
+    assertAddRejected(command, "--option", "", "-x", descriptionMessage);
+    assertAddRejected(command, "--option", "   ", "-x", descriptionMessage);
+    assertAddRejected(command, "--option", "Test option", "", aliasMessage);
+    assertAddRejected(command, "--option", "Test option", "   ", aliasMessage);
+    assertAddRejected(command, "", "Test option", "", nameMessage);
 
     assertEquals(2, command.getOptions().size());
   }

@@ -30,11 +30,20 @@ public abstract class Command {
      * @throws NullPointerException if any value is null
      */
     protected Option {
-      if (name.isBlank() || description.isBlank() || alias.isBlank()) {
-        throw new IllegalArgumentException("Name, Description or Alias should not be blank!");
+      Objects.requireNonNull(name, "Option: Name");
+      Objects.requireNonNull(description, "Option: Description");
+      Objects.requireNonNull(alias, "Option: Alias");
+      if (name.isBlank()) {
+        throw new IllegalArgumentException("Option: Name should not be blank!");
+      }
+      if (description.isBlank()) {
+        throw new IllegalArgumentException("Option: Description should not be blank!");
+      }
+      if (alias.isBlank()) {
+        throw new IllegalArgumentException("Option: Alias should not be blank!");
       }
       if (name.equals(alias)) {
-        throw new IllegalArgumentException("Alias should not be the Name!");
+        throw new IllegalArgumentException("Option: Alias should not be the Name!");
       }
     }
 
@@ -65,13 +74,13 @@ public abstract class Command {
    * @throws NullPointerException if the name or description is null
    */
   protected Command(String name, String description) {
-    Objects.requireNonNull(name, "name");
-    Objects.requireNonNull(description, "description");
+    Objects.requireNonNull(name, "Command: Name");
+    Objects.requireNonNull(description, "Command: Description");
     if (name.isBlank()) {
-      throw new IllegalArgumentException("Name should not be blank!");
+      throw new IllegalArgumentException("Command: Name should not be blank!");
     }
     if (description.isBlank()) {
-      throw new IllegalArgumentException("Description should not be blank!");
+      throw new IllegalArgumentException("Command: Description should not be blank!");
     }
 
     this.name = name;
