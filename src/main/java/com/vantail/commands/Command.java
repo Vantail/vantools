@@ -1,9 +1,9 @@
 package com.vantail.commands;
 
+import com.vantail.common.Validate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
 
 /**
  * Base class for all commands in the vantools command-line tool.
@@ -30,18 +30,10 @@ public abstract class Command {
      * @throws NullPointerException if any value is null
      */
     protected Option {
-      Objects.requireNonNull(name, "Option: Name");
-      Objects.requireNonNull(description, "Option: Description");
-      Objects.requireNonNull(alias, "Option: Alias");
-      if (name.isBlank()) {
-        throw new IllegalArgumentException("Option: Name should not be blank!");
-      }
-      if (description.isBlank()) {
-        throw new IllegalArgumentException("Option: Description should not be blank!");
-      }
-      if (alias.isBlank()) {
-        throw new IllegalArgumentException("Option: Alias should not be blank!");
-      }
+      name = new Validate<>("Option: Name", name).notNull().notBlank().getValue();
+      description =
+          new Validate<>("Option: Description", description).notNull().notBlank().getValue();
+      alias = new Validate<>("Option: Alias", alias).notNull().notBlank().getValue();
       if (name.equals(alias)) {
         throw new IllegalArgumentException("Option: Alias should not be the Name!");
       }
@@ -74,17 +66,9 @@ public abstract class Command {
    * @throws NullPointerException if the name or description is null
    */
   protected Command(String name, String description) {
-    Objects.requireNonNull(name, "Command: Name");
-    Objects.requireNonNull(description, "Command: Description");
-    if (name.isBlank()) {
-      throw new IllegalArgumentException("Command: Name should not be blank!");
-    }
-    if (description.isBlank()) {
-      throw new IllegalArgumentException("Command: Description should not be blank!");
-    }
-
-    this.name = name;
-    this.description = description;
+    this.name = new Validate<>("Command: Name", name).notNull().notBlank().getValue();
+    this.description =
+        new Validate<>("Command: Description", description).notNull().notBlank().getValue();
 
     this.add("--version", "The Version Number!", "-v");
     this.add("--help", "How to use the Command?", "-h");
