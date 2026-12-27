@@ -37,14 +37,14 @@ Layout:
 
 - `name` (string): Package name.
 - `version` (string): Version string (e.g., `0.1.0`).
-- `entrypoint` (string): Entry file path relative to `dist/` (for example, `index.js` or `titlebar.js`).
+- `entrypoint` (string): Entry file name directly inside `dist/` (for example, `index.js` or `titlebar.js`).
 
 Example:
 
 {
-  "name": "custom-titlebar",
-  "version": "0.1.0",
-  "entrypoint": "titlebar.js"
+"name": "custom-titlebar",
+"version": "0.1.0",
+"entrypoint": "titlebar.js"
 }
 
 Here, the entry file inside the archive is `dist/titlebar.js`.
