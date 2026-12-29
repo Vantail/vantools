@@ -6,14 +6,22 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * File-system helpers.
+ * File-system helper for a single path.
+ *
+ * <p>Reads and writes UTF-8 text.
  */
 public final class FileHandle {
 
+  /** The path of the file. */
   private final Path path;
 
   /**
-   * Creates a file-system helper.
+   * Creates a file-system helper for the given path.
+   *
+   * @param input the file path
+   * @throws NullPointerException if the path is null
+   * @throws IllegalArgumentException if the path is blank
+   * @throws java.nio.file.InvalidPathException if the path is not valid
    */
   public FileHandle(String input) {
     this.path = Path.of(new Validate<>("Path", input).notNull().notBlank().getValue());

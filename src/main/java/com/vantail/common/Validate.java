@@ -16,13 +16,17 @@ import java.util.regex.Pattern;
  */
 public final class Validate<T> {
 
+  /** Pattern for a Semantic Versioning 2.0.0 version string. */
   private static final Pattern SEMVER = Pattern.compile(
           "(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)" +
           "(?:-((?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)" +
           "(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?" +
           "(?:\\+([0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?");
 
+  /** The value to validate. */
   private final T value;
+
+  /** The field name used in error messages. */
   private final String field;
 
   /**

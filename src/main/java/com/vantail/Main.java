@@ -7,10 +7,15 @@ import com.vantail.van.Van;
 /**
  * Application entry point for the vantools command-line tool.
  *
- * <p>Creates the {@code init} command and runs it. Any exception is printed
- * to standard error.
+ * <p>Writes a manifest through {@link Write} and runs the {@link Init}
+ * command. Any exception is printed to standard error.
  */
 public class Main {
+
+  /**
+   * Creates the application entry point.
+   */
+  public Main() {}
 
   /**
    * Runs the vantools command-line tool.

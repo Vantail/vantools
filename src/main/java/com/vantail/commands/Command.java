@@ -50,8 +50,13 @@ public abstract class Command {
     }
   }
 
+  /** The command name. */
   private final String name;
+
+  /** The command description. */
   private final String description;
+
+  /** The options of this command, including the default options. */
   private final List<Option> options = new ArrayList<>();
 
   /**
