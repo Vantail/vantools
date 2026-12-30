@@ -6,7 +6,7 @@ import java.nio.file.Path;
 /**
  * Helper that writes plugin files below a root path.
  */
-public class Write {
+public final class Write {
 
   /** The root path. */
   private final Path path;
@@ -30,8 +30,7 @@ public class Write {
    * @param van the plugin metadata
    * @return {@code true} if the manifest was written, {@code false} otherwise
    */
-  public final boolean manifest(Van van) {
-    
+  public boolean manifest(Van van) {
     return false;
   }
 
@@ -40,7 +39,9 @@ public class Write {
    *
    * @return the root path
    */
-  public final String getFilePath() {
+  public String getFilePath() {
     return this.path.toString();
   }
+
+  
 }
